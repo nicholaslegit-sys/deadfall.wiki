@@ -1,0 +1,80 @@
+Three ways in: one line in Terminal, the installer package from a release, or a build from source.
+
+Deadfall needs macOS 26 on a Mac with Apple silicon. For scanning: `brew install yara`. Without it, scans skip every rule set.
+
+## One line in Terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/nicholaslegit-sys/deadfall/main/install.sh | bash
+```
+
+[The script](https://github.com/nicholaslegit-sys/deadfall/blob/main/install.sh) downloads the latest release's installer package and checks it against that release's `SHA256SUMS.txt`. Then it installs it: macOS's `sudo` asks for your password, and the script never sees it. Last, it opens Deadfall. If Deadfall is already open, it waits for you to quit it from the menu bar, since Deadfall won't let another program close it. It stops before installing anything if a check fails.
+
+- To install a given version instead of the latest: `curl -fsSL https://raw.githubusercontent.com/nicholaslegit-sys/deadfall/main/install.sh | DEADFALL_VERSION=0.9.0 bash`
+- `NO_COLOR=1` turns off the colour and animation.
+- To read it before running it: `curl -fsSL https://raw.githubusercontent.com/nicholaslegit-sys/deadfall/main/install.sh | less`
+
+## From a release
+
+Download `Deadfall-<version>.pkg` from [the latest release](https://github.com/nicholaslegit-sys/deadfall/releases/latest) and open it. It installs the app, lays the decoys, starts the root helper, then opens a welcome window that walks you through the rest.
+
+Release builds are signed ad hoc: they aren't notarized or signed with an Apple developer certificate yet, so macOS stops the first open. Go to System Settings › Privacy & Security and press **Open Anyway**. Before you do, check you got what was built here:
+
+```bash
+shasum -a 256 Deadfall-*.pkg    # compare with SHA256SUMS.txt from the same release
+gh attestation verify Deadfall-*.pkg --repo nicholaslegit-sys/deadfall
+```
+
+The second line proves the package came out of this repository's release workflow, from a tagged commit, and nobody touched it in between. It works for releases from 0.9.1 on; 0.9.0 has no attestation.
+
+## Check it hasn't been tampered with
+
+Settings › About › **Check for tampering** checks four things:
+
+- the app's signature still matches every file inside it, so nothing changed it after it was built;
+- only an administrator can change those files;
+- the helper installed as root is the one the app carries;
+- the app's code hash is the one published with its version's release on GitHub. The code hash covers the program, its `Info.plist` and the seal over every other file, so the same hash means the same files.
+
+The release workflow publishes that hash along with the files it built, so the check proves the app matches the release on GitHub, not who made the release. For releases from 0.9.1 on, `gh attestation verify Deadfall-<version>.zip --repo nicholaslegit-sys/deadfall` proves a download was built by the release workflow from this repository's code.
+
+Something with your administrator password could change that check along with the app. This one doesn't rely on Deadfall at all, only on Apple's `codesign`:
+
+```bash
+v=0.9.0; d=$(mktemp -d) && cd "$d" \
+  && curl -fsSLO "https://github.com/nicholaslegit-sys/deadfall/releases/download/v$v/Deadfall-$v.zip" \
+  && curl -fsSLO "https://github.com/nicholaslegit-sys/deadfall/releases/download/v$v/SHA256SUMS.txt" \
+  && grep " Deadfall-$v.zip" SHA256SUMS.txt | shasum -a 256 -c && ditto -xk "Deadfall-$v.zip" . \
+  && codesign --verify --deep --strict /Applications/Deadfall.app \
+  && codesign -dvvv Deadfall.app /Applications/Deadfall.app 2>&1 | grep '^CDHash='
+```
+
+The two `CDHash` lines must match.
+
+## Updates
+
+Deadfall asks once, after its first run, whether to look for a new version every day. If you say yes, it asks GitHub for the newest release once a day. When there is one, it shows what changed. **Update** downloads the package and checks it against the release's `SHA256SUMS.txt`. macOS then asks for your password, and as root Deadfall copies the package into a folder only root can open, checks that copy against the same hash, and installs it. Deadfall then reopens as the new version and shows what's new. Turn the daily look on or off, or look now, in Settings › About.
+
+## Build it yourself
+
+Requires a Mac with Apple silicon, macOS 26 and Xcode 26, plus `brew install yara` (ClamAV is optional).
+
+```bash
+./scripts/build.sh            # build, sign, run both self-tests
+./scripts/build.sh --install  # same, then copy to /Applications, owned by root (asks for your password once)
+```
+
+Other commands:
+- `./scripts/make-installer.sh` builds `build/Deadfall-<version>.pkg`. It installs the app, then a postinstall step turns on protection exactly as the app's Turn on button does: Deadfall, run as you, lays the decoys and prints the helper install script (`--install-script`), which Installer runs as root. The app then opens its welcome window. The package is signed only if a Developer ID Installer identity is in the keychain.
+- `Deadfall.app/Contents/MacOS/Deadfall --bench quick` times a scan from the terminal. It also takes `full` or a path.
+- `--selftest` runs the self-tests.
+- `swift scripts/make-icon.swift` renders `Resources/AppIcon.svg` into the app icon.
+- `swift scripts/make-sound.swift Resources/Tripped.caf` remakes the caught-bait sound.
+
+## Turning on the tripwire
+
+The installer package does step 1 for you, and on first launch the **welcome window** walks through the rest and ticks each step off as it notices it done (Help › Welcome to Deadfall brings it back).
+
+1. Open Deadfall and click **Turn on protection**. macOS asks for an admin password to install the helper.
+2. In System Settings → Privacy & Security → Full Disk Access, add `/Library/PrivilegedHelperTools/local.deadfall.daemon`.
+3. Optional: in **Threat database**, add free keys: an abuse.ch Auth-Key (MalwareBazaar's and ThreatFox's hashes, and lookups), a VirusTotal API key, and a MetaDefender API key. They're stored in your login keychain.
