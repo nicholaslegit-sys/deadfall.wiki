@@ -42,11 +42,12 @@ The same helper also freezes and asks when:
 - **a new program from a download** runs: from Downloads, a downloaded disk image or the hidden copy macOS runs unmoved apps from, and either naming no developer or carrying one Apple never checked. A download that names no developer is also caught after you drag it to Applications or save it elsewhere. Letting it continue remembers that exact build by its code hash, and covers the helpers the app starts from inside itself. macOS asks for your password once so the helper learns it; cancel, and it's paused again the next time it opens. A download that was ended instead, at once or with no answer, offers **Allow this app**. Tripwire settings list the downloads you let run, each with Remove. Programs you build yourself aren't downloads.
 - **a shell runs a script from a downloaded disk image:** the "drag this into Terminal" trick.
 - **a downloaded script runs:** curl or wget piped into a shell (typed in a terminal, or written as one `sh -c` command), `bash -c "$(curl …)"`, base64 decoded into a shell, AppleScript's `do shell script` doing the same, `eval` or `source` of a download, or a file just fetched to /tmp, your temporary folder, ~/Library, ~/.cache or ~/.local being run. Official installers (Homebrew, rustup, Oh My Zsh, nvm, bun, Deno) are allowed by their exact address. A fetch and a shell that aren't plainly joined only alert.
+- **a script in Script Editor downloads something:** the ClickFix trick that moved from Terminal to Script Editor, where a web page opens a ready-made script and asks you to press Run. A shell started by Script Editor, or by a script saved as an app, that fetches or decodes something is frozen.
 - **backups are deleted:** `tmutil delete`, `deletelocalsnapshots`, `thinlocalsnapshots`, `disable`, `disablelocal`, `removedestination`, `diskutil apfs deleteSnapshot`, or files deleted inside a Time Machine backup, by anything but you typing at a prompt (Terminal, iTerm2, tmux, VS Code, ssh), System Settings, or an app you trust.
 
 ## Tripwire settings (⌘,)
 
-- **Decoys:** 16 of them, grouped as browsers, wallets (Exodus, Electrum, Atomic, Ledger Live, Trezor Suite, Bitcoin Core), developer keys (AWS, SSH, Kubernetes, GitHub CLI, Google Cloud) and messaging (Telegram). Each has its own switch. A decoy stays off when its real app is on the Mac.
+- **Decoys:** 18 of them, grouped as browsers, wallets (Exodus, Electrum, Atomic, Ledger Live, Trezor Suite, Bitcoin Core), developer keys (AWS, SSH, Kubernetes, GitHub CLI, Google Cloud, and Cursor's and Windsurf's MCP keys) and messaging (Telegram). Each has its own switch. A decoy stays off when its real app is on the Mac.
 - **Believable bait:** each Mac gets its own made-up person, with a name, email and sites, and decoys are backdated. Their dates move when Deadfall starts, once 7 days have passed since the last move, so they look in use.
 - **Your own bait:** place a passwords note, wallet file, SSH key, AWS keys or kubeconfig wherever you like.
 - **Canary keys:** paste a free canarytokens.org AWS key or kubeconfig as a decoy's content. You get an email if a thief tries it, even if it got past Deadfall.
@@ -55,7 +56,7 @@ The same helper also freezes and asks when:
 - **Alarm:** always a macOS notification; nothing takes over your screen. A frozen catch's notification has End it and Let it continue buttons, and clicking it opens the catch in Deadfall. A catch plays the sound you pick: Deadfall's own (two soft bell strikes falling a tritone, played twice; gentle, but it doesn't sound like good news) or one of macOS's built-in alert sounds.
 - **Critical catches** (bait taken, a fake password prompt, ransomware) are marked Critical. They're ordinary notifications, so Focus can hold them back; they wait in the app either way. If Apple grants Deadfall critical alerts (the `com.apple.developer.usernotifications.critical-alerts` entitlement), they'll arrive as critical alerts that break through Focus and mute.
 - **Learning mode:** alerts only for 24 hours. Alerts about decoys, guarded files and browser stores offer **Trust this app**.
-- **Trusted apps,** such as backup tools, may read decoys, browser stores and guarded files. Trust is pinned to the developer team that signed the app. An app with no developer team, such as an unsigned or ad-hoc one, is trusted by its path alone, so whatever is at that path later is trusted too.
+- **Trusted apps,** such as backup tools, may read decoys, browser stores and guarded files. Trust is pinned to the developer team that signed the app. An app with no developer team, such as an ad-hoc one, is pinned to the code hashes of its programs when you trust it, so something else put at that path isn't trusted, and an update needs trusting again. Adding a trusted app always asks for Touch ID or your password, lock or not.
 - **Applying:** settings reach the root helper when you apply them, with one admin password prompt.
 
 ## Guarded files
@@ -74,7 +75,7 @@ Browsers' password and cookie stores are held tighter. Only the browser itself, 
 
 ## Ransomware guard
 
-The same helper freezes any process that itself rewrites 8 or more files in Documents, Desktop, Pictures or iCloud Drive with ciphertext within 20 seconds. Each process is counted on its own. Ciphertext here means high entropy with no known file-format header. Files under 2 KB are too small to tell, so they don't count, and neither do zip-based documents, images, media, hidden folders or Apple's own services.
+The same helper freezes any process group that rewrites 8 or more files in Documents, Desktop, Pictures, Movies, Music or iCloud Drive with ciphertext within 20 seconds. A group is counted as one, so ransomware that starts a new program for each file is still one. Writing a file elsewhere and renaming it over yours counts as rewriting it. Ciphertext here means high entropy with no known file-format header, or a header that doesn't hold up (a database's or a zip's on scrambled data), or a long file that reads as text at the start and is scrambled from the middle. Files under 2 KB are too small to tell, so they don't count, and neither do real zip-based documents, images, media, hidden folders or Apple's own services in the system. A copy of one of Apple's tools put somewhere else counts like any other program.
 
 ## Crypto miners
 
@@ -101,6 +102,6 @@ Clipper malware waits for you to copy a crypto address, then swaps in the attack
 
 Settings › Apps connects three apps you may already use. Each is off until you set it up. They get catches of medium severity or higher. When more than three come at once, the rest arrive as one grouped message.
 - **Shortcuts:** pick one of your shortcuts and it runs for each catch, with the details (title, program, rule, severity, action, date) as a JSON input it can read with Get Dictionary from Input. Text yourself, flash a light, log it anywhere.
-- **Telegram:** make a bot with @BotFather, paste its token (kept in the keychain), send the bot `/start`, and each catch arrives as a message on your phone.
+- **Telegram:** make a bot with @BotFather, paste its token (kept in the keychain), open the bot from Deadfall and press Start (it sends a one-time code, so only your chat gets connected), and each catch arrives as a message on your phone.
 - **Obsidian:** pick a folder in your vault and each catch becomes a note with properties (date, program, rule, severity, action) you can sort and query.
 - With Telegram connected, Settings can also message you when the screen wakes while the Mac is locked, as Objective-See's DoNotDisturb does for lid openings. You get one each time you wake it yourself too, at most every five minutes.

@@ -22,7 +22,8 @@ Release builds are signed ad hoc: they aren't notarized or signed with an Apple 
 
 ```bash
 shasum -a 256 Deadfall-*.pkg    # compare with SHA256SUMS.txt from the same release
-gh attestation verify Deadfall-*.pkg --repo nicholaslegit-sys/deadfall
+gh attestation verify Deadfall-*.pkg --repo nicholaslegit-sys/deadfall \
+  --signer-workflow nicholaslegit-sys/deadfall/.github/workflows/release.yml --source-ref refs/heads/main
 ```
 
 The second line proves the package came out of this repository's release workflow, from a tagged commit, and nobody touched it in between. It works for releases from 0.9.1 on; 0.9.0 has no attestation.
@@ -36,12 +37,12 @@ Settings › About › **Check for tampering** checks four things:
 - the helper installed as root is the one the app carries;
 - the app's code hash is the one published with its version's release on GitHub. The code hash covers the program, its `Info.plist` and the seal over every other file, so the same hash means the same files.
 
-The release workflow publishes that hash along with the files it built, so the check proves the app matches the release on GitHub, not who made the release. For releases from 0.9.1 on, `gh attestation verify Deadfall-<version>.zip --repo nicholaslegit-sys/deadfall` proves a download was built by the release workflow from this repository's code.
+The release workflow publishes that hash along with the files it built, so the check proves the app matches the release on GitHub, not who made the release. For releases from 0.9.1 on, `gh attestation verify Deadfall-<version>.zip --repo nicholaslegit-sys/deadfall --signer-workflow nicholaslegit-sys/deadfall/.github/workflows/release.yml --source-ref refs/heads/main` proves a download was built by the release workflow from this repository's code.
 
 Something with your administrator password could change that check along with the app. This one doesn't rely on Deadfall at all, only on Apple's `codesign`:
 
 ```bash
-v=0.9.0; d=$(mktemp -d) && cd "$d" \
+v=0.9.1; d=$(mktemp -d) && cd "$d" \
   && curl -fsSLO "https://github.com/nicholaslegit-sys/deadfall/releases/download/v$v/Deadfall-$v.zip" \
   && curl -fsSLO "https://github.com/nicholaslegit-sys/deadfall/releases/download/v$v/SHA256SUMS.txt" \
   && grep " Deadfall-$v.zip" SHA256SUMS.txt | shasum -a 256 -c && ditto -xk "Deadfall-$v.zip" . \
@@ -54,6 +55,10 @@ The two `CDHash` lines must match.
 ## Updates
 
 Deadfall asks once, after its first run, whether to look for a new version every day. If you say yes, it asks GitHub for the newest release once a day. When there is one, it shows what changed. **Update** downloads the package and checks it against the release's `SHA256SUMS.txt`. macOS then asks for your password, and as root Deadfall copies the package into a folder only root can open, checks that copy against the same hash, and installs it. Deadfall then reopens as the new version and shows what's new. Turn the daily look on or off, or look now, in Settings › About.
+
+## Uninstall
+
+Settings › About › Uninstall Deadfall asks for your administrator password, then removes the helper and its startup file, the system folder with the catch log, the decoys and the app. Your scan history, rules and quarantine stay in `~/Library/Application Support/Deadfall`, so nothing you quarantined is lost; delete that folder yourself to remove them too.
 
 ## Build it yourself
 

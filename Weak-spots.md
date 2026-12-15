@@ -6,6 +6,18 @@ The Startup items page groups by place: launch agents and daemons, login and bac
 
 The helper alerts (never freezes) when something adds to those places, apps reopened at login aside: macOS rewrites that list at every logout. New launchd items, login and background items, cron and at jobs, login hooks and risky shell lines alert whoever adds them, you included. Periodic scripts, plugins and policies alert only when something other than their usual writer (macOS itself, such as Finder or Installer, or MDM) adds to them. The helper also re-reads the shell files, and the files in your home folder they `source`, every half minute, which catches one swapped for a link or written through a hard link, and alerts at medium when a program nobody verifiable signed changes one, even with nothing risky in it. Your own edits with nothing risky in them, and Homebrew's own programs, stay quiet.
 
+## Git, AI tools, logins and network
+
+Malware no longer needs a launch agent to come back. The helper reads these as well, lists them on the Startup items page, and alerts when one changes:
+- **Git:** settings that run a program whenever you use Git, in every project: a hooks folder (`core.hooksPath`, as LawfulRAT sets), the template folder, `core.fsmonitor`, `core.sshCommand`, credential helpers, pagers, editors, diff and merge tools, filters, `!` aliases, and the files an `include` pulls in. The usual credential helpers are listed quietly. A hook dropped into a global hooks folder alerts too.
+- **AI tools:** the MCP servers and hooks Claude Code, Claude, Cursor, VS Code, Windsurf, Gemini CLI and Codex start, with their arguments (tokens shown as •••, environment variables never read). A new server or hook alerts; one running from a temporary or hidden folder, or one that downloads, alerts as high. So does one running a program from your Library folder, unless Apple notarized that program, as it did GitKraken's `gk`: then it's a developer's own tool, and listed like any other.
+- **Logins:** keys in `~/.ssh/authorized_keys` and root's, sshd settings that hand logins to a program or allow empty passwords, sudo rules (`NOPASSWD` is high), and password modules (PAM) loaded from outside macOS.
+- **Network:** the hosts file (a redirect is high; a block of Apple, GitHub, VirusTotal or Objective-See medium), web and SOCKS proxies, proxy scripts, DNS servers, and certificates trusted for every user. `networksetup` setting a proxy, `security add-trusted-cert` and `profiles install` alert as they run, unless you typed them.
+
+Claude Code plugins' hooks and MCP servers are read too, and so are curl's and wget's own settings files (`~/.curlrc`, `~/.wgetrc`), for a proxy, switched-off certificate checks or an address that goes elsewhere. A settings file that won't parse, or names a key twice so two programs read it differently, is flagged rather than skipped, and so is one too deep or too large to read whole.
+
+These alert; none freezes. Changes you make yourself in a settings window or a terminal still alert, quietly when the change is everyday (a new DNS server you typed, a credential helper).
+
 ## Permissions
 
 The Permissions list on the Mic, camera & keys page shows every app holding Full Disk Access, Accessibility, Screen Recording, Input Monitoring, the camera, the microphone, Automation or Developer Tools, read-only from macOS's own records, and flags unsigned apps and apps that aren't the copy macOS recorded the permission for; a removed app's leftover is listed quietly. The helper alerts when an app gains one, naming who gave it; high when the app is unsigned or the grant didn't come from you in System Settings or a prompt, and also when such a grant names an app Deadfall can't find. An app you build in Xcode stays medium.
@@ -22,6 +34,12 @@ Time Machine check on the Hardening page: whether it's set up, how old the last 
 
 Hardening, network and startup audits with one-click fixes. The Startup page also lists system extensions and third-party kernel extensions, with each one's team and whether macOS loaded it, as Objective-See's KextViewr does. Startup items in your own LaunchAgents can be stopped and moved to Quarantine, and restored from there. Fixes that need admin rights go through the macOS password dialog; Deadfall never sees the password.
 
+
+## Encrypted DNS
+
+Network › Encrypted DNS sets up DNS-over-HTTPS with Quad9, Cloudflare (plain, malware blocking, or for families), AdGuard DNS (plain, family, or non-filtering), or any provider whose DNS-over-HTTPS address you paste, such as NextDNS or Control D. Icons show what each one does: encrypted, blocks malware, blocks ads, blocks adult sites, keeps no IP address, non-profit, or your own lists; point at one for what it means. Each claim is from the provider's own policy or setup page.
+
+Deadfall makes a configuration profile and hands it to macOS, which asks you to approve it in System Settings › General › Device Management. It needs no extension, and Deadfall never sees your lookups. A new choice replaces Deadfall's last profile, and "Go back to regular DNS" removes it with your administrator password. The page says which encrypted DNS is on now, from a profile or an app such as NextDNS's, and which are set up but off.
 ## Browser extensions
 
 For Chrome, Brave, Edge, Vivaldi, Opera, Arc and Chromium, Deadfall lists every extension with what it can do. That covers reading every site, talking to programs on the Mac, controlling tabs, rerouting traffic and reading cookies.
