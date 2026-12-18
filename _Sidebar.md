@@ -7,6 +7,7 @@
 - [Your Mac's weak spots](Weak-spots)
 - [Fire drill](Fire-drill)
 - [How it defends itself](How-it-defends-itself)
+- [Experimental macOS builds](Experimental-macOS-builds)
 - [Privacy](Privacy)
 
 [Source and downloads](https://github.com/nicholaslegit-sys/deadfall)

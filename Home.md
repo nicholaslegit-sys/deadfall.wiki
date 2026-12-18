@@ -10,6 +10,7 @@ Deadfall is a free tripwire antivirus for macOS: decoys that catch stealers the 
 | **[Your Mac's weak spots](Weak-spots)** | Startup places well beyond launchd, Git and AI-tool hooks, privacy permissions, wallet app integrity, browser extensions, Time Machine health, and encrypted DNS in two clicks. |
 | **[Fire drill](Fire-drill)** | Fourteen real malware behaviors, re-enacted against fake data, so you can watch each one get caught on your own Mac. |
 | **[How it defends itself](How-it-defends-itself)** | Root-owned app, tamper alarms, a tamper check you can run, frozen stays frozen, an optional Touch ID lock, and an honest list of what it can't do yet. |
+| **[Experimental macOS builds](Experimental-macOS-builds)** | A separately signed Endpoint Security client, network filter and disposable virtual Mac. Left out of normal releases, and only for a spare test Mac. |
 | **[Privacy](Privacy)** | The two opt-in switches, word for word what each one sends, and what the collector keeps. |
 
 Five themes print the app in different inks and type, each with a light and a dark print: Linocut (the icon's own), Cyanotype, Trail camera, Ranger station and Graphite. Open them from the palette button at the top of the sidebar, Deadfall › Themes…, or Settings › General.
